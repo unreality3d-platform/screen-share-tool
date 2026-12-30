@@ -28,6 +28,14 @@ Works in Unreality3D and any other Unity WebGL or WebXR host.
 
 Full setup, including standing up your token server, is on the [project page](https://unreality3d-platform.github.io/screen-share-tool/).
 
+## Screen colours
+
+Shared screens show their original colours in Linear projects. A few cases need a manual step:
+
+- **Your camera uses ACES tone mapping** (some Unreality3D projects do): tick **Undo ACES Tone Mapping** on `ScreenShareSurfaceMaterial`, or slides will look grey.
+- **You made your own screen material:** change its shader to **Screen Share > Screen Share Surface**.
+- **You customised `ScreenShareSurfaceMaterial`:** updating the package replaces it, so reapply your changes afterwards.
+
 ## Repository layout
 
 - `Assets/Screen Share/`: the tool itself (runtime scripts, the editor setup tool, and the WebGL plugins).

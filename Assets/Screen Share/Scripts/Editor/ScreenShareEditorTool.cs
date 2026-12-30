@@ -95,14 +95,16 @@ namespace ScreenShareTool.Editor
                 AssetDatabase.CreateFolder("Assets/Screen Share", "Materials");
             }
 
-            Shader unlitShader = Shader.Find("Universal Render Pipeline/Unlit");
-            if (unlitShader == null)
+            Shader screenShader = Shader.Find("Screen Share/Screen Share Surface");
+            if (screenShader == null)
+                screenShader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (screenShader == null)
             {
-                Debug.LogWarning("[ScreenShareEditorTools] Universal Render Pipeline/Unlit shader not found. The screen will keep the default Lit material. Assign an Unlit material manually to avoid lighting glare.");
+                Debug.LogWarning("[ScreenShareEditorTools] Screen shader not found. The screen will keep the default Lit material. Assign an Unlit material manually to avoid lighting glare.");
                 return null;
             }
 
-            Material mat = new Material(unlitShader);
+            Material mat = new Material(screenShader);
             mat.name = "ScreenShareSurfaceMaterial";
             AssetDatabase.CreateAsset(mat, SURFACE_MATERIAL_PATH);
             AssetDatabase.SaveAssets();

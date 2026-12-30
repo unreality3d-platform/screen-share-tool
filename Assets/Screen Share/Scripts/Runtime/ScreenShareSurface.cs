@@ -4,6 +4,9 @@ namespace ScreenShareTool
 {
     public class ScreenShareSurface : MonoBehaviour
     {
+        const string SCREEN_SHADER = "Screen Share/Screen Share Surface";
+        static readonly int DecodeVideo = Shader.PropertyToID("_DecodeVideo");
+
         [SerializeField] ScreenShareRoom room;
         [SerializeField] Renderer targetRenderer;
         [SerializeField] string materialTextureProperty = "_BaseMap";
@@ -15,11 +18,13 @@ namespace ScreenShareTool
         {
             if (targetRenderer != null && targetRenderer.sharedMaterial == null)
             {
-                Shader unlitShader = Shader.Find("Universal Render Pipeline/Unlit");
-                if (unlitShader != null)
-                    targetRenderer.material = new Material(unlitShader);
+                Shader screenShader = Shader.Find(SCREEN_SHADER);
+                if (screenShader == null)
+                    screenShader = Shader.Find("Universal Render Pipeline/Unlit");
+                if (screenShader != null)
+                    targetRenderer.material = new Material(screenShader);
                 else
-                    Debug.LogWarning("[ScreenShareSurface] URP/Unlit shader not found. Assign an Unlit material to the Renderer manually.", this);
+                    Debug.LogWarning("[ScreenShareSurface] Screen shader not found. Assign ScreenShareSurfaceMaterial to the Renderer manually.", this);
             }
         }
 
@@ -68,7 +73,7 @@ namespace ScreenShareTool
             if (texture == null) return;
 
             _glTexId = (int)texture.GetNativeTexturePtr();
-            ApplyTexture(texture);
+            ApplyTexture(texture, true);
         }
 
         void HandleVideoRemoved(string presenterIdentity)
@@ -76,13 +81,20 @@ namespace ScreenShareTool
             _glTexId = 0;
 
             Texture clear = placeholderTexture != null ? (Texture)placeholderTexture : Texture2D.blackTexture;
-            ApplyTexture(clear);
+            ApplyTexture(clear, false);
         }
 
-        void ApplyTexture(Texture texture)
+        void ApplyTexture(Texture texture, bool isVideo)
         {
-            if (targetRenderer != null)
-                targetRenderer.material.SetTexture(materialTextureProperty, texture);
+            if (targetRenderer == null) return;
+
+            Material mat = targetRenderer.material;
+            mat.SetTexture(materialTextureProperty, texture);
+
+            // Video frames hold sRGB colours but reach Unity labelled as linear. Ordinary
+            // images are already converted on import, so only video is decoded.
+            if (mat.HasProperty(DecodeVideo))
+                mat.SetFloat(DecodeVideo, isVideo ? 1f : 0f);
         }
     }
 }
